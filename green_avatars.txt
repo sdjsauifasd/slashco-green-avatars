@@ -1,0 +1,12 @@
+# SlashCoGMod 全员统一绿模随机池 (VRChat VRCStringDownloader 远程名单)
+# 使用说明：
+# 1. 每行填写一个设为 Public（公开）的 VRChat Avatar Blueprint ID，格式为：
+#    avtr_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+# 2. 以 # 或 // 开头的行为注释，游戏内会自动跳过（可用来备注模型名字或临时停用某个模型）
+# 3. 在 GitHub 网页直接点右上角铅笔图标修改并 Commit 后，通常 1~2 分钟生效；
+#    VRChat 房间内点击商店旁面板的「刷新 GitHub 名单」即可立刻拉取最新列表，无需重新打包世界！
+# 4. 如果以下没有有效的 avtr_ ID，或网络拉取失败，世界会自动回退使用场景内保存的「内置预设列表」。
+
+# --- 请将下面示例替换为你自己的公开绿模 ID（去掉行首的 # 即可启用） ---
+# avtr_11111111-2222-3333-4444-555555555555
+# avtr_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee

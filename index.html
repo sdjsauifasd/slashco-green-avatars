@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlashCoGMod 绿模随机列表状态检查</title>
+  <style>
+    body { font-family: "Microsoft YaHei", system-ui, sans-serif; background: #0d131a; color: #e8f1f8; max-width: 760px; margin: 36px auto; padding: 0 20px; }
+    .card { background: #141d28; border: 1px solid #233447; border-radius: 12px; padding: 20px 24px; margin-bottom: 18px; }
+    h1 { color: #52f09c; font-size: 22px; margin: 0 0 8px; }
+    code { background: #0a0f15; padding: 3px 8px; border-radius: 6px; color: #6be5ff; word-break: break-all; }
+    .ok { color: #52f09c; font-weight: bold; }
+    .warn { color: #ffcc66; font-weight: bold; }
+    ul { padding-left: 20px; line-height: 1.8; }
+    a { color: #6be5ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SlashCoGMod · 全员统一绿模远程名单</h1>
+    <p>VRChat 世界拉取地址：<code id="rawUrl">加载中...</code></p>
+    <p id="summary">正在读取 <code>./green_avatars.txt</code> ...</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size:17px;margin-top:0;color:#9cc2e6;">当前生效的随机绿模 ID 列表</h2>
+    <ul id="list"></ul>
+  </div>
+  <script>
+    const txtUrl = new URL('./green_avatars.txt', window.location.href).href;
+    document.getElementById('rawUrl').textContent = txtUrl;
+    fetch('./green_avatars.txt?t=' + Date.now())
+      .then(r => r.text())
+      .then(text => {
+        const ids = [];
+        for (const rawLine of text.split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+          const m = line.match(/avtr_[0-9a-fA-F-]{20,44}/i);
+          if (m) {
+            const id = 'avtr_' + m[0].slice(5).toLowerCase();
+            if (!ids.includes(id)) ids.push(id);
+          }
+        }
+        const sum = document.getElementById('summary');
+        const ul = document.getElementById('list');
+        if (ids.length > 0) {
+          sum.innerHTML = '<span class="ok">✅ 解析正常：共 ' + ids.length + ' 个有效绿模 ID（VRChat 可直接读取）</span>';
+          for (const id of ids) {
+            const li = document.createElement('li');
+            li.innerHTML = '<code>' + id + '</code> — <a target="_blank" href="https://vrchat.com/home/avatar/' + id + '">在 VRChat 官网查看</a>';
+            ul.appendChild(li);
+          }
+        } else {
+          sum.innerHTML = '<span class="warn">⚠️ 尚未启用任何有效 avtr_ ID（VRChat 将自动回退使用本地内置预设列表）</span>';
+          ul.innerHTML = '<li>请编辑仓库中的 <code>green_avatars.txt</code>，去掉行首 <code>#</code> 并填入 Public 模型的 <code>avtr_...</code> ID。</li>';
+        }
+      })
+      .catch(err => {
+        document.getElementById('summary').innerHTML = '<span class="warn">读取失败：' + err + '</span>';
+      });
+  </script>
+</body>
+</html>
